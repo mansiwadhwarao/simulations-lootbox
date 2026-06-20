@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive Loot Box & Expected Value Simulator for teens. Day 1 of the Real-World Math & Money Logic Summer Bootcamp.">
+  <title>Day 1: Loot Box Simulator & Expected Value Dashboard</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Glow effects in background -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-brand">
+          <a href="https://mind-plexus.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none; border: none; display: block;">
+            <img src="assets/logo_landscape_black.png" alt="Mindplexus Logo" class="mindplexus-logo" style="height: 32px; width: auto; border: none; display: block;">
+          </a>
+        </div>
+        <div class="logo-separator">|</div>
+        <div class="logo-icon">🎰</div>
+        <div class="logo-text">
+          <h1>Strategic Edge Bootcamp</h1>
+          <span>Day 1: Probability, Expected Value &amp; Gacha Mechanics</span>
+        </div>
+      </div>
+      
+      <!-- Nav Tabs -->
+      <nav class="app-tabs">
+        <button type="button" class="tab-btn active" id="tab-btn-sim" data-tab="simulator-view">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+          🎮 Interactive Simulator
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-excel" data-tab="excel-view">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+          📊 Excel Model Sandbox
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-guide" data-tab="guide-view">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5v-15z"></path></svg>
+          📚 Student Guide
+        </button>
+      </nav>
+      
+      <!-- Sound toggle -->
+      <button type="button" class="sound-toggle-btn" id="sound-toggle-btn" aria-label="Toggle Sound">
+        <span class="icon" id="sound-icon">🔊</span>
+        <span class="text">Sound On</span>
+      </button>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Tab 1: Simulator View -->
+      <section class="tab-content active-content" id="simulator-view">
+        <div class="grid-layout">
+          
+          <!-- Left Column: Interactive Chest Game -->
+          <div class="card game-card">
+            <div class="card-header">
+              <h2>Mystery Loot Chest</h2>
+              <span class="badge badge-primary">Simulator Mode</span>
+            </div>
+            
+            <div class="game-area">
+              <!-- Animated Chest Box -->
+              <div class="chest-container" id="chest-container">
+                <div class="particle-emitter" id="particle-emitter"></div>
+                <div class="chest-visual" id="chest-visual">
+                  <!-- Closed Chest SVG -->
+                  <svg id="chest-closed" viewBox="0 0 100 100" class="chest-svg">
+                    <defs>
+                      <linearGradient id="chestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#3a2512" />
+                        <stop offset="50%" stop-color="#241407" />
+                        <stop offset="100%" stop-color="#140a02" />
+                      </linearGradient>
+                      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffd319" />
+                        <stop offset="50%" stop-color="#ff9020" />
+                        <stop offset="100%" stop-color="#ff2975" />
+                      </linearGradient>
+                      <filter id="chestGlow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                      </filter>
+                    </defs>
+                    <!-- Base box -->
+                    <rect x="15" y="45" width="70" height="40" rx="4" fill="url(#chestGrad)" stroke="#ff9020" stroke-width="2" />
+                    <!-- Lid -->
+                    <path d="M12 45 C12 25, 88 25, 88 45 Z" fill="url(#chestGrad)" stroke="#ff9020" stroke-width="2" />
+                    <!-- Metal Bands -->
+                    <rect x="28" y="27" width="8" height="58" fill="#1e293b" opacity="0.8" />
+                    <rect x="64" y="27" width="8" height="58" fill="#1e293b" opacity="0.8" />
+                    <rect x="28" y="27" width="8" height="58" fill="none" stroke="#ff9020" stroke-width="1" />
+                    <rect x="64" y="27" width="8" height="58" fill="none" stroke="#ff9020" stroke-width="1" />
+                    <!-- Lock bracket -->
+                    <rect x="44" y="40" width="12" height="15" fill="#f1c40f" rx="2" stroke="#d68910" stroke-dasharray="2" />
+                    <circle cx="50" cy="48" r="3" fill="#2c3e50" />
+                    <!-- Gems / Details -->
+                    <circle cx="32" cy="50" r="2" fill="#00f2fe" filter="url(#chestGlow)" />
+                    <circle cx="68" cy="50" r="2" fill="#00f2fe" filter="url(#chestGlow)" />
+                  </svg>
+                  
+                  <!-- Open Chest SVG -->
+                  <svg id="chest-open" viewBox="0 0 100 100" class="chest-svg hidden">
+                    <!-- Base box -->
+                    <rect x="15" y="45" width="70" height="40" rx="4" fill="url(#chestGrad)" stroke="#ff9020" stroke-width="2" />
+                    <!-- Lid open upwards -->
+                    <path d="M12 28 C12 8, 88 8, 88 28 Z" fill="url(#chestGrad)" stroke="#ff9020" stroke-width="2" transform="rotate(180 50 28) translate(0 -16)" />
+                    <!-- Golden light emitting inside -->
+                    <path d="M18 45 L82 45 L75 35 L25 35 Z" fill="url(#goldGrad)" opacity="0.85" filter="url(#chestGlow)" />
+                    <!-- Metal Bands -->
+                    <rect x="28" y="45" width="8" height="40" fill="#1e293b" opacity="0.8" />
+                    <rect x="64" y="45" width="8" height="40" fill="#1e293b" opacity="0.8" />
+                    <rect x="28" y="45" width="8" height="40" fill="none" stroke="#ff9020" stroke-width="1" />
+                    <rect x="64" y="45" width="8" height="40" fill="none" stroke="#ff9020" stroke-width="1" />
+                    <!-- Lock bracket dangling -->
+                    <rect x="44" y="45" width="12" height="10" fill="#f1c40f" rx="1" />
+                    <circle cx="50" cy="50" r="2" fill="#2c3e50" />
+                  </svg>
+                </div>
+                
+                <!-- Card Display representing the drop reward -->
+                <div class="reward-card hidden" id="reward-card">
+                  <div class="card-inner">
+                    <div class="card-front">
+                      <div class="reward-rarity" id="reward-rarity">LEGENDARY</div>
+                      <div class="reward-icon" id="reward-icon">👑</div>
+                      <div class="reward-name" id="reward-name">Legendary Skin</div>
+                      <div class="reward-value" id="reward-value">Value: $500</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Simulator Controls -->
+              <div class="simulator-controls">
+                <div class="action-buttons">
+                  <button type="button" class="btn btn-action" id="btn-sim-open-1">
+                    🔑 Open 1 Chest
+                    <span class="btn-subtext" id="btn-open-1-sub">Costs $100</span>
+                  </button>
+                  <button type="button" class="btn btn-action" id="btn-sim-open-100">
+                    🔑 Open 100
+                    <span class="btn-subtext" id="btn-open-100-sub">Costs $10,000</span>
+                  </button>
+                  <button type="button" class="btn btn-action" id="btn-sim-open-10000">
+                    ⚡ Open 10,000
+                    <span class="btn-subtext" id="btn-open-10000-sub">Costs $1,000,000</span>
+                  </button>
+                  <button type="button" class="btn btn-action btn-pulse" id="btn-sim-auto">
+                    ♾️ Auto-Open
+                    <span class="btn-subtext" id="auto-btn-sub">Open continuously</span>
+                  </button>
+                </div>
+                
+                <div class="game-settings">
+                  <div class="settings-row">
+                    <span class="settings-lbl">Current Cost per Chest:</span>
+                    <strong class="settings-val color-gold" id="config-cost-lbl">$100</strong>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-lbl">Active Loot Model:</span>
+                    <strong class="settings-val color-cyan" id="config-model-lbl">Day 1 Excel Default</strong>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-goto-excel-settings">
+                    ⚙️ Edit Values &amp; Drop Rates
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Real-Time Statistics & Math convergence -->
+          <div class="card stats-card">
+            <div class="card-header">
+              <h2>Real-Time Gacha Analytics</h2>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-reset-stats">🔄 Reset Stats</button>
+            </div>
+            
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <span class="tile-label">Chests Opened</span>
+                <span class="tile-val" id="stat-opened-count">0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="tile-label">Money Spent</span>
+                <span class="tile-val color-red" id="stat-money-spent">$0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="tile-label">Item Value Won</span>
+                <span class="tile-val color-green" id="stat-value-won">$0</span>
+              </div>
+              <div class="stat-tile" id="net-returns-tile">
+                <span class="tile-label">Net Returns (Profit/Loss)</span>
+                <span class="tile-val" id="stat-net-returns">$0</span>
+              </div>
+            </div>
+            
+            <!-- ROI Meter -->
+            <div class="roi-section">
+              <div class="roi-labels">
+                <span>Return on Investment (ROI)</span>
+                <strong id="stat-roi-pct">0%</strong>
+              </div>
+              <div class="roi-bar-track">
+                <div class="roi-bar-fill" id="stat-roi-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Tabbed Mini charts -->
+            <div class="charts-container">
+              <div class="chart-tab-headers">
+                <button type="button" class="chart-tab-btn active" id="chart-tab-convergence">⚖️ Rate Convergence</button>
+                <button type="button" class="chart-tab-btn" id="chart-tab-ledger">📈 Wealth Ledger</button>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="analytics-canvas" width="480" height="180"></canvas>
+              </div>
+              <p class="chart-caption" id="chart-caption-text">
+                Showing empirical drop rate of Legendary skins (10% target). Note how it fluctuates wildly at first and stabilizes over time.
+              </p>
+            </div>
+
+            <!-- Empirical vs Theoretical Table -->
+            <div class="rates-comparison-table-wrapper">
+              <table class="rates-table">
+                <thead>
+                  <tr>
+                    <th>Item Rarity</th>
+                    <th>Theoretical Prob.</th>
+                    <th>Actual Drops</th>
+                    <th>Actual Drop Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="rarity-row legendary">
+                    <td>👑 Legendary Skin ($500)</td>
+                    <td id="table-theo-prob-legendary">10.0%</td>
+                    <td id="table-act-count-legendary">0</td>
+                    <td id="table-act-rate-legendary">0.0%</td>
+                  </tr>
+                  <tr class="rarity-row rare">
+                    <td>⚔️ Rare Weapon ($150)</td>
+                    <td id="table-theo-prob-rare">30.0%</td>
+                    <td id="table-act-count-rare">0</td>
+                    <td id="table-act-rate-rare">0.0%</td>
+                  </tr>
+                  <tr class="rarity-row common">
+                    <td>🎨 Common Emote ($20)</td>
+                    <td id="table-theo-prob-common">60.0%</td>
+                    <td id="table-act-count-common">0</td>
+                    <td id="table-act-rate-common">0.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Dynamic Console/Feedback -->
+            <div class="log-console" id="log-console">
+              <p class="console-placeholder">> Simulator ready. Click any chest action to start opening boxes.</p>
+            </div>
+            
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Excel Model View -->
+      <section class="tab-content" id="excel-view">
+        <div class="excel-sandbox-container">
+          
+          <div class="sandbox-intro-row">
+            <div class="sandbox-title">
+              <h2>Interactive MS Excel Logic Model</h2>
+              <p>Replicating the exact logic of <code>Real World Maths - Excel Simulations - Mentor Copy.xlsx</code>. Double-click or click any highlighted cell to edit values, and notice how formulas update dynamically.</p>
+            </div>
+            <div class="sandbox-actions">
+              <button type="button" class="btn btn-gold" id="btn-trigger-goal-seek">
+                🎯 Run Excel Goal Seek Solver
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-reset-excel-model">
+                Reset Sheet Defaults
+              </button>
+            </div>
+          </div>
+          
+          <!-- Excel Sheet Representation -->
+          <div class="excel-sheet-card">
+            <div class="excel-formula-bar">
+              <div class="cell-address" id="fx-cell-address">A1</div>
+              <div class="fx-symbol">fx</div>
+              <input type="text" class="formula-input" id="fx-formula-input" readonly placeholder="Select a cell to view formula/value">
+            </div>
+            
+            <div class="excel-grid-scroll">
+              <table class="excel-table">
+                <thead>
+                  <tr>
+                    <th class="col-head index-col"></th>
+                    <th class="col-head">A</th>
+                    <th class="col-head">B</th>
+                    <th class="col-head">C</th>
+                    <th class="col-head">D</th>
+                    <th class="col-head">E</th>
+                    <th class="col-head">F</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  
+                  <!-- Rows 1-2 (Empty padding) -->
+                  <tr>
+                    <td class="row-head">1</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  <tr>
+                    <td class="row-head">2</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 3: Sheet Title -->
+                  <tr>
+                    <td class="row-head">3</td>
+                    <td></td>
+                    <td colspan="5" class="sheet-title-cell font-bold text-left" data-cell="B3">
+                      Mystery Loot Chest Simulator (The Deal or No Deal Mechanism) | Similar to "loot boxes" (Genshin, Fortnite, FC)
+                    </td>
+                  </tr>
+                  
+                  <!-- Row 4 -->
+                  <tr>
+                    <td class="row-head">4</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 5: Formula Box -->
+                  <tr>
+                    <td class="row-head">5</td>
+                    <td></td>
+                    <td colspan="5" class="formula-explanation-cell text-left color-cyan" data-cell="B5">
+                      Expected Value (EV) = (Probability of Winning x Value of Win) + (Probability of Losing x Cost of Loss)
+                    </td>
+                  </tr>
+                  
+                  <!-- Row 6-7 -->
+                  <tr>
+                    <td class="row-head">6</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  <tr>
+                    <td class="row-head">7</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 8: Cost to Play -->
+                  <tr>
+                    <td class="row-head">8</td>
+                    <td></td>
+                    <td class="label-cell font-bold" data-cell="B8">Cost to Play</td>
+                    <td></td><td></td><td></td>
+                    <td class="excel-cell editable-cell font-bold color-yellow" data-cell="F8" id="cell-f8" tabindex="0">100</td>
+                  </tr>
+                  
+                  <!-- Row 9 -->
+                  <tr>
+                    <td class="row-head">9</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 10: Headers -->
+                  <tr>
+                    <td class="row-head">10</td>
+                    <td></td>
+                    <td class="label-cell font-bold" data-cell="B10">Item Type</td>
+                    <td></td>
+                    <td class="label-cell font-bold text-right" data-cell="D10">Value ($)</td>
+                    <td class="label-cell font-bold text-right" data-cell="E10">Probability</td>
+                    <td class="label-cell font-bold text-right" data-cell="F10">Exp. Value Contribution ($)</td>
+                  </tr>
+                  
+                  <!-- Row 11: Legendary Skin -->
+                  <tr>
+                    <td class="row-head">11</td>
+                    <td></td>
+                    <td class="label-cell color-gold-text" data-cell="B11">Legendary Skin</td>
+                    <td></td>
+                    <td class="excel-cell editable-cell text-right" data-cell="D11" id="cell-d11" tabindex="0">500</td>
+                    <td class="excel-cell editable-cell text-right" data-cell="E11" id="cell-e11" tabindex="0">10.0%</td>
+                    <td class="excel-cell formula-cell text-right" data-cell="F11" id="cell-f11" data-formula="=D11*E11">50.00</td>
+                  </tr>
+                  
+                  <!-- Row 12: Rare Weapon -->
+                  <tr>
+                    <td class="row-head">12</td>
+                    <td></td>
+                    <td class="label-cell color-purple-text" data-cell="B12">Rare Weapon</td>
+                    <td></td>
+                    <td class="excel-cell editable-cell text-right" data-cell="D12" id="cell-d12" tabindex="0">150</td>
+                    <td class="excel-cell editable-cell text-right" data-cell="E12" id="cell-e12" tabindex="0">30.0%</td>
+                    <td class="excel-cell formula-cell text-right" data-cell="F12" id="cell-f12" data-formula="=D12*E12">45.00</td>
+                  </tr>
+                  
+                  <!-- Row 13: Common Emote -->
+                  <tr>
+                    <td class="row-head">13</td>
+                    <td></td>
+                    <td class="label-cell color-grey-text" data-cell="B13">Common Emote</td>
+                    <td></td>
+                    <td class="excel-cell editable-cell text-right" data-cell="D13" id="cell-d13" tabindex="0">20</td>
+                    <td class="excel-cell formula-cell text-right" data-cell="E13" id="cell-e13" data-formula="=1-E11-E12">60.0%</td>
+                    <td class="excel-cell formula-cell text-right" data-cell="F13" id="cell-f13" data-formula="=D13*E13">12.00</td>
+                  </tr>
+                  
+                  <!-- Row 14 -->
+                  <tr>
+                    <td class="row-head">14</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 15: Expected Value -->
+                  <tr>
+                    <td class="row-head">15</td>
+                    <td></td>
+                    <td class="label-cell font-bold" data-cell="B15">Expected Value (Gross)</td>
+                    <td></td><td></td><td></td>
+                    <td class="excel-cell formula-cell font-bold text-right" data-cell="F15" id="cell-f15" data-formula="=F11+F12+F13">107.00</td>
+                  </tr>
+                  
+                  <!-- Row 16 -->
+                  <tr>
+                    <td class="row-head">16</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 17: Net Expected Value -->
+                  <tr>
+                    <td class="row-head">17</td>
+                    <td></td>
+                    <td class="label-cell font-bold" data-cell="B17">Net Expected Value</td>
+                    <td></td><td></td><td></td>
+                    <td class="excel-cell formula-cell font-bold text-right color-green-bg" data-cell="F17" id="cell-f17" data-formula="=F15-F8">7.00</td>
+                  </tr>
+                  
+                  <!-- Row 18-19 -->
+                  <tr>
+                    <td class="row-head">18</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  <tr>
+                    <td class="row-head">19</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 20: Goal Seek Instructions Label -->
+                  <tr>
+                    <td class="row-head">20</td>
+                    <td></td>
+                    <td class="label-cell font-bold italic" data-cell="B20">Goal Seek Exercise:</td>
+                    <td></td>
+                    <td colspan="3" class="label-cell italic text-left color-cyan" data-cell="D20">Data &gt; What If Analysis &gt; Goal Seek</td>
+                  </tr>
+                  
+                  <!-- Row 21 -->
+                  <tr>
+                    <td class="row-head">21</td>
+                    <td></td><td></td><td></td><td></td><td></td><td></td>
+                  </tr>
+                  
+                  <!-- Row 22: Set Cell -->
+                  <tr>
+                    <td class="row-head">22</td>
+                    <td></td><td></td><td></td>
+                    <td class="label-cell font-bold text-right" data-cell="D22">Set Cell:</td>
+                    <td class="label-cell text-left" data-cell="E22">F17 (Net Expected Value)</td>
+                    <td></td>
+                  </tr>
+                  
+                  <!-- Row 23: To Value -->
+                  <tr>
+                    <td class="row-head">23</td>
+                    <td></td><td></td><td></td>
+                    <td class="label-cell font-bold text-right" data-cell="D23">To Value:</td>
+                    <td class="label-cell text-left" data-cell="E23">0.0 (Break-Even Fair Game)</td>
+                    <td></td>
+                  </tr>
+                  
+                  <!-- Row 24: By Changing Cell -->
+                  <tr>
+                    <td class="row-head">24</td>
+                    <td></td><td></td><td></td>
+                    <td class="label-cell font-bold text-right" data-cell="D24">By Changing Cell:</td>
+                    <td class="label-cell text-left" data-cell="E24">F8 (Cost to Play)</td>
+                    <td></td>
+                  </tr>
+                  
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="excel-sheet-footer">
+              <div class="active-sheet-tab">🟢 Sheet1 (Day 1 Model)</div>
+              <div class="sheet-status" id="excel-status-bar">Ready. Probability Total: 100%</div>
+            </div>
+          </div>
+          
+          <!-- Validation Warnings -->
+          <div class="validation-warning hidden" id="prob-validation-warning">
+            ⚠️ <strong>Probability Error:</strong> Your drop rate probabilities sum to <span id="prob-sum-display">90%</span>. In the real world, probabilities must add up to exactly 100%! The simulator has normalized them for game runs, but please adjust them in the spreadsheet to fix the model.
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- Tab 3: Student Guide -->
+      <section class="tab-content" id="guide-view">
+        <div class="guide-container">
+          
+          <div class="card guide-card">
+            <h2>Expected Value (EV) Math Framework</h2>
+            <div class="guide-section">
+              <h3>What is Expected Value?</h3>
+              <p>Expected Value is the average outcome you can expect if you play a game of chance or repeat a random scenario thousands of times. It tells you the <strong>true mathematical worth</strong> of a decision, removing the element of emotion or temporary "good/bad luck".</p>
+              
+              <div class="formula-box-large">
+                <span class="formula-title">Mathematical Formula:</span>
+                <span class="formula-math">EV = (Value₁ × P₁) + (Value₂ × P₂) + ... + (Value_n × P_n)</span>
+                <p>Where <code>Value</code> is the payoff of an outcome, and <code>P</code> is the probability of that outcome occurring.</p>
+              </div>
+            </div>
+            
+            <div class="guide-section">
+              <h3>Net Expected Value (Real Decisions)</h3>
+              <p>To determine if you should make an investment or play a game, you must calculate the <strong>Net Expected Value</strong>:</p>
+              <div class="formula-box-large">
+                <span class="formula-math">Net EV = Gross EV - Cost to Play</span>
+              </div>
+              <div class="decision-rules">
+                <div class="rule-box positive">
+                  <h4>🟢 Net EV > 0 (Positive)</h4>
+                  <p><strong>Favorable Game.</strong> If you play this game repeatedly, you are mathematically guaranteed to make money in the long run. In the real world, gaming companies almost never design loot boxes with positive Net EV.</p>
+                </div>
+                <div class="rule-box fair">
+                  <h4>🟡 Net EV = 0 (Fair Game)</h4>
+                  <p><strong>Break-Even Game.</strong> Neither the player nor the house has an advantage. Over time, the net transfer of wealth will be zero.</p>
+                </div>
+                <div class="rule-box negative">
+                  <h4>🔴 Net EV &lt; 0 (Negative)</h4>
+                  <p><strong>Unfavorable Game.</strong> The "House Advantage". If you play this game repeatedly, you will lose money. The larger the number of games played, the closer your average loss will match the Net EV (Law of Large Numbers).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card guide-card">
+            <h2>Step-by-Step Excel Rebuilding Guide</h2>
+            <p>During the bootcamp, students will recreate this exact simulator in Microsoft Excel. Use these steps to guide them through the construction:</p>
+            
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-number">1</div>
+                <div class="step-info">
+                  <h4>Setup Labels and Base Data</h4>
+                  <p>Type the labels in column B, Values in column D, and Probabilities in column E as shown in the Excel sandbox. Format column E as percentages (<code>%</code>) and Columns D and F as Currency (<code>$</code> or <code>₹</code>).</p>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-info">
+                  <h4>Write EV Contribution Formulas</h4>
+                  <p>In cell <code>F11</code>, enter the formula to calculate the EV contribution of the Legendary Skin:
+                  <pre><code>=D11*E11</code></pre>
+                  Copy this formula down to cells <code>F12</code> and <code>F13</code> using the autofill handle.</p>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-info">
+                  <h4>Sum the Expected Value</h4>
+                  <p>In cell <code>F15</code>, write the sum formula to get the total Gross Expected Value:
+                  <pre><code>=SUM(F11:F13)</code></pre>
+                  This sums up the individual expected contributions of all rewards.</p>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-info">
+                  <h4>Compute Net Expected Value</h4>
+                  <p>In cell <code>F17</code>, write the formula to subtract the entry cost from the gross winnings:
+                  <pre><code>=F15-F8</code></pre>
+                  Analyze if this number is positive or negative!</p>
+                </div>
+              </div>
+
+              <div class="step-item">
+                <div class="step-number">5</div>
+                <div class="step-info">
+                  <h4>Use Goal Seek to Solve Optimization</h4>
+                  <p>Goal Seek is Excel's built-in "backwards calculator". If you know the target result you want, but don't know what input is needed, Goal Seek will calculate it for you automatically.
+                  <br><strong class="color-gold">Activity: Find the Break-Even Play Price</strong>
+                  <ol>
+                    <li>Go to the top ribbon and select the <strong>Data</strong> tab.</li>
+                    <li>Click on <strong>What-If Analysis</strong>, then choose <strong>Goal Seek...</strong></li>
+                    <li>In the dialog box, fill in:
+                      <ul>
+                        <li><strong>Set Cell:</strong> <code>F17</code> (Net Expected Value)</li>
+                        <li><strong>To value:</strong> <code>0</code> (Break-Even target)</li>
+                        <li><strong>By changing cell:</strong> <code>F8</code> (Cost to Play)</li>
+                      </ul>
+                    </li>
+                    <li>Click <strong>OK</strong>. Excel will quickly iterate and update the cost to play to exactly <code>$107</code>.</li>
+                  </ol>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Mindplexus. All Rights Reserved.</p>
+      <div class="mentor-credits">
+        Developed by Mindplexus Education for the Real Maths, Money Logic and AI Tools Bootcamp
+      </div>
+    </footer>
+  </div>
+
+  <!-- Goal Seek Interactive Dialog Modal (Simulates Excel Goal Seek) -->
+  <div class="modal-overlay hidden" id="goal-seek-modal">
+    <div class="excel-dialog-box">
+      <div class="dialog-header">
+        <span class="dialog-title">Goal Seek</span>
+        <button type="button" class="dialog-close-btn" id="btn-close-gs-modal">×</button>
+      </div>
+      
+      <div class="dialog-body">
+        
+        <!-- Input Form (Step 1) -->
+        <div id="gs-form-view">
+          <p class="dialog-desc">Find the exact value of an input cell required to meet a specific outcome.</p>
+          <div class="dialog-form-row">
+            <label for="gs-set-cell">Set cell:</label>
+            <div class="gs-input-with-ref">
+              <input type="text" id="gs-set-cell" value="F17" readonly>
+              <span class="cell-ref-desc">(Net Expected Value)</span>
+            </div>
+          </div>
+          <div class="dialog-form-row">
+            <label for="gs-to-value">To value:</label>
+            <input type="number" id="gs-to-value" value="0" step="10">
+          </div>
+          <div class="dialog-form-row">
+            <label for="gs-change-cell">By changing cell:</label>
+            <select id="gs-change-cell">
+              <option value="F8">F8 (Cost to Play)</option>
+              <option value="D11">D11 (Legendary Skin Value)</option>
+              <option value="E11">E11 (Legendary Skin Drop Rate)</option>
+              <option value="D12">D12 (Rare Weapon Value)</option>
+              <option value="D13">D13 (Common Emote Value)</option>
+            </select>
+          </div>
+          
+          <div class="dialog-footer">
+            <button type="button" class="excel-dialog-btn default-btn" id="btn-gs-ok">OK</button>
+            <button type="button" class="excel-dialog-btn" id="btn-gs-cancel">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Iterative Running Solver View (Step 2) -->
+        <div id="gs-solving-view" class="hidden">
+          <p class="dialog-status-title">Goal Seek Status...</p>
+          <div class="status-box">
+            <div class="status-row">
+              <span>Target Cell:</span>
+              <strong id="gs-status-target">F17</strong>
+            </div>
+            <div class="status-row">
+              <span>Target Value:</span>
+              <strong id="gs-status-to-val">0</strong>
+            </div>
+            <div class="status-row">
+              <span>Current Value:</span>
+              <strong class="color-gold" id="gs-status-current-val">7.00</strong>
+            </div>
+            <div class="status-row">
+              <span>Iteration:</span>
+              <strong id="gs-status-iter">0</strong>
+            </div>
+          </div>
+          <div class="solver-animation-bar">
+            <div class="solving-progress-fill" id="gs-progress-fill"></div>
+          </div>
+          
+          <div class="dialog-footer" style="justify-content: flex-end;">
+            <button type="button" class="excel-dialog-btn" id="btn-gs-pause-solver" disabled>Pause</button>
+            <button type="button" class="excel-dialog-btn" id="btn-gs-cancel-solver">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Solver Found Solution View (Step 3) -->
+        <div id="gs-success-view" class="hidden">
+          <p class="dialog-status-title">Goal Seek Solution Found!</p>
+          <p class="success-message">Goal Seeking with Cell <strong id="gs-success-target">F17</strong> found a solution.</p>
+          <div class="status-box success-status-box">
+            <div class="status-row">
+              <span>Target Value:</span>
+              <strong id="gs-success-target-val">0.00</strong>
+            </div>
+            <div class="status-row">
+              <span>Current Value:</span>
+              <strong class="color-green" id="gs-success-current-val">0.00</strong>
+            </div>
+          </div>
+          <p class="solver-adjust-desc">The spreadsheet has been updated. Press <strong>OK</strong> to keep the values, or <strong>Cancel</strong> to restore your original model.</p>
+          <div class="dialog-footer">
+            <button type="button" class="excel-dialog-btn default-btn" id="btn-gs-success-accept">OK</button>
+            <button type="button" class="excel-dialog-btn" id="btn-gs-success-reject">Cancel</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
